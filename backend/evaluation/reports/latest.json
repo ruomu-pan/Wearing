@@ -1,0 +1,825 @@
+{
+  "metrics": {
+    "case_count": 50,
+    "slot_completeness": 1.0,
+    "exclusion_adherence": 1.0,
+    "weather_rule_adherence": 1.0,
+    "style_consistency": 0.94,
+    "multi_turn_correction": 1.0,
+    "duplicate_rate": 0.0,
+    "avg_latency_ms": 0.276,
+    "first_two_user_acceptance_proxy": 1.0,
+    "user_acceptance_rate": null
+  },
+  "results": [
+    {
+      "id": "golden-01",
+      "latency_ms": 0.47,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-02",
+      "latency_ms": 0.3,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-03",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-04",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-05",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-06",
+      "latency_ms": 0.24,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-07",
+      "latency_ms": 0.24,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-08",
+      "latency_ms": 0.23,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-09",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-10",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-11",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-12",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-13",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-14",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-15",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-16",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-17",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-18",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-19",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-20",
+      "latency_ms": 0.52,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-21",
+      "latency_ms": 0.84,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-22",
+      "latency_ms": 0.3,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-23",
+      "latency_ms": 0.29,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "shoes",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-24",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-25",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": false,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-26",
+      "latency_ms": 0.29,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-27",
+      "latency_ms": 0.25,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-28",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "shoes",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-29",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-30",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": false,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": true,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-31",
+      "latency_ms": 0.25,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "outer",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-32",
+      "latency_ms": 0.22,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "shoes",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-33",
+      "latency_ms": 0.24,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "shoes",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-34",
+      "latency_ms": 0.23,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "outer",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-35",
+      "latency_ms": 0.13,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 1,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-36",
+      "latency_ms": 0.24,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "outer",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-37",
+      "latency_ms": 0.23,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "shoes",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-38",
+      "latency_ms": 0.24,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "outer",
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-39",
+      "latency_ms": 0.13,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 1,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-40",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-41",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-42",
+      "latency_ms": 0.25,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-43",
+      "latency_ms": 0.24,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-44",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-45",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-46",
+      "latency_ms": 0.27,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-47",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-48",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-49",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": true,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    },
+    {
+      "id": "golden-50",
+      "latency_ms": 0.26,
+      "slots_ok": true,
+      "exclusions_ok": true,
+      "weather_ok": true,
+      "style_ok": false,
+      "outfits": 3,
+      "duplicate_rate": 0.0,
+      "first_two_complete": true,
+      "multi_turn_ok": null,
+      "purchase_categories": [
+        "socks",
+        "accessory"
+      ]
+    }
+  ]
+}

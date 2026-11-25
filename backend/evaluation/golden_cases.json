@@ -1,0 +1,582 @@
+{
+  "version": 1,
+  "cases": [
+    {
+      "message": "明天上课穿什么？",
+      "weather": "spring",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-01"
+    },
+    {
+      "message": "明天通勤上班穿什么？",
+      "weather": "spring",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-02"
+    },
+    {
+      "message": "明天约会穿什么？",
+      "weather": "spring",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-03"
+    },
+    {
+      "message": "明天旅行穿什么？",
+      "weather": "spring",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-04"
+    },
+    {
+      "message": "明天上课穿什么？",
+      "weather": "summer",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-05"
+    },
+    {
+      "message": "明天通勤上班穿什么？",
+      "weather": "summer",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-06"
+    },
+    {
+      "message": "明天约会穿什么？",
+      "weather": "summer",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-07"
+    },
+    {
+      "message": "明天旅行穿什么？",
+      "weather": "summer",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-08"
+    },
+    {
+      "message": "明天上课穿什么？",
+      "weather": "rain",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-09"
+    },
+    {
+      "message": "明天通勤上班穿什么？",
+      "weather": "rain",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-10"
+    },
+    {
+      "message": "明天约会穿什么？",
+      "weather": "rain",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-11"
+    },
+    {
+      "message": "明天旅行穿什么？",
+      "weather": "rain",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-12"
+    },
+    {
+      "message": "明天上课穿什么？",
+      "weather": "cold",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-13"
+    },
+    {
+      "message": "明天通勤上班穿什么？",
+      "weather": "cold",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-14"
+    },
+    {
+      "message": "明天约会穿什么？",
+      "weather": "cold",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-15"
+    },
+    {
+      "message": "明天旅行穿什么？",
+      "weather": "cold",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-16"
+    },
+    {
+      "message": "明天上课穿什么？",
+      "weather": "windy",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-17"
+    },
+    {
+      "message": "明天通勤上班穿什么？",
+      "weather": "windy",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-18"
+    },
+    {
+      "message": "明天约会穿什么？",
+      "weather": "windy",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-19"
+    },
+    {
+      "message": "明天旅行穿什么？",
+      "weather": "windy",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-20"
+    },
+    {
+      "message": "我不想穿运动鞋。",
+      "weather": "spring",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "日常"
+      },
+      "multiturn": true,
+      "id": "golden-21"
+    },
+    {
+      "message": "加入衣柜里的外套。",
+      "weather": "windy",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "日常"
+      },
+      "multiturn": true,
+      "id": "golden-22"
+    },
+    {
+      "message": "换一个方案，不要网面鞋。",
+      "weather": "rain",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "通勤"
+      },
+      "multiturn": true,
+      "id": "golden-23"
+    },
+    {
+      "message": "第二套没有鞋子，请补上鞋子。",
+      "weather": "spring",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "日常"
+      },
+      "multiturn": true,
+      "id": "golden-24"
+    },
+    {
+      "message": "想穿得正式优雅一点。",
+      "weather": "spring",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "约会"
+      },
+      "multiturn": true,
+      "id": "golden-25"
+    },
+    {
+      "message": "早晚温差大，需要叠穿。",
+      "weather": "cold",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "通勤"
+      },
+      "multiturn": true,
+      "id": "golden-26"
+    },
+    {
+      "message": "今天很热，只穿短袖方案。",
+      "weather": "summer",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "日常"
+      },
+      "multiturn": true,
+      "id": "golden-27"
+    },
+    {
+      "message": "下雨天不要推荐会湿的鞋。",
+      "weather": "rain",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "旅行"
+      },
+      "multiturn": true,
+      "id": "golden-28"
+    },
+    {
+      "message": "旅行走路多，想穿舒服一点。",
+      "weather": "windy",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "旅行"
+      },
+      "multiturn": true,
+      "id": "golden-29"
+    },
+    {
+      "message": "约会不要运动风。",
+      "weather": "spring",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": {
+        "goal": "约会"
+      },
+      "multiturn": true,
+      "id": "golden-30"
+    },
+    {
+      "message": "明天上课穿什么？",
+      "weather": "windy",
+      "goal": "日常",
+      "wardrobe": "no_outer",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-31"
+    },
+    {
+      "message": "明天通勤穿什么？",
+      "weather": "rain",
+      "goal": "通勤",
+      "wardrobe": "no_shoes",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-32"
+    },
+    {
+      "message": "下雨天旅行穿什么？",
+      "weather": "rain",
+      "goal": "旅行",
+      "wardrobe": "no_shoes",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-33"
+    },
+    {
+      "message": "今天约会穿什么？",
+      "weather": "spring",
+      "goal": "约会",
+      "wardrobe": "no_outer",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-34"
+    },
+    {
+      "message": "今天上课穿什么？",
+      "weather": "summer",
+      "goal": "日常",
+      "wardrobe": "sparse",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-35"
+    },
+    {
+      "message": "明天上班穿什么？",
+      "weather": "cold",
+      "goal": "通勤",
+      "wardrobe": "no_outer",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-36"
+    },
+    {
+      "message": "明天旅行穿什么？",
+      "weather": "windy",
+      "goal": "旅行",
+      "wardrobe": "no_shoes",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-37"
+    },
+    {
+      "message": "雨天还要穿外套吗？",
+      "weather": "rain",
+      "goal": "日常",
+      "wardrobe": "no_outer",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-38"
+    },
+    {
+      "message": "今天很热，想清爽一点。",
+      "weather": "summer",
+      "goal": "日常",
+      "wardrobe": "sparse",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-39"
+    },
+    {
+      "message": "早晚冷，想叠穿。",
+      "weather": "cold",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "standard",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-40"
+    },
+    {
+      "message": "明天约会穿什么？",
+      "weather": "spring",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "shorts",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-41"
+    },
+    {
+      "message": "明天通勤穿什么？",
+      "weather": "spring",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "tall",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-42"
+    },
+    {
+      "message": "明天旅行穿什么？",
+      "weather": "summer",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "shorts",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-43"
+    },
+    {
+      "message": "明天上课穿什么？",
+      "weather": "rain",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "tall",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-44"
+    },
+    {
+      "message": "想穿简约一点。",
+      "weather": "windy",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "shorts",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-45"
+    },
+    {
+      "message": "想穿休闲一点。",
+      "weather": "cold",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "tall",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-46"
+    },
+    {
+      "message": "请加入外套。",
+      "weather": "spring",
+      "goal": "日常",
+      "wardrobe": "full",
+      "profile": "shorts",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-47"
+    },
+    {
+      "message": "不要运动鞋。",
+      "weather": "summer",
+      "goal": "旅行",
+      "wardrobe": "full",
+      "profile": "tall",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-48"
+    },
+    {
+      "message": "下雨需要防水鞋。",
+      "weather": "rain",
+      "goal": "通勤",
+      "wardrobe": "full",
+      "profile": "shorts",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-49"
+    },
+    {
+      "message": "正式场合怎么穿？",
+      "weather": "spring",
+      "goal": "约会",
+      "wardrobe": "full",
+      "profile": "tall",
+      "previous": null,
+      "multiturn": false,
+      "id": "golden-50"
+    }
+  ],
+  "weathers": {
+    "spring": {
+      "date": "2026-03-20",
+      "condition": "多云",
+      "feels_like": 21,
+      "feels_like_min": 18,
+      "feels_like_max": 24,
+      "morning_temp": 18,
+      "evening_temp": 22,
+      "precipitation_probability": 10,
+      "is_rainy": false
+    },
+    "summer": {
+      "date": "2026-07-20",
+      "condition": "晴",
+      "feels_like": 31,
+      "feels_like_min": 27,
+      "feels_like_max": 34,
+      "morning_temp": 28,
+      "evening_temp": 30,
+      "precipitation_probability": 5,
+      "is_rainy": false
+    },
+    "rain": {
+      "date": "2026-04-20",
+      "condition": "雨",
+      "feels_like": 20,
+      "feels_like_min": 17,
+      "feels_like_max": 23,
+      "morning_temp": 18,
+      "evening_temp": 20,
+      "precipitation_probability": 85,
+      "is_rainy": true
+    },
+    "cold": {
+      "date": "2026-01-20",
+      "condition": "晴",
+      "feels_like": 7,
+      "feels_like_min": 3,
+      "feels_like_max": 12,
+      "morning_temp": 5,
+      "evening_temp": 8,
+      "precipitation_probability": 10,
+      "is_rainy": false
+    },
+    "windy": {
+      "date": "2026-11-20",
+      "condition": "多云",
+      "feels_like": 20,
+      "feels_like_min": 14,
+      "feels_like_max": 25,
+      "morning_temp": 15,
+      "evening_temp": 20,
+      "precipitation_probability": 20,
+      "is_rainy": false
+    }
+  }
+}

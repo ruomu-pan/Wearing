@@ -1,0 +1,71 @@
+{
+  "profile": {
+    "nickname": "示例用户",
+    "height_cm": 168,
+    "weight_kg": 58,
+    "measurements_consent": true,
+    "explicit_style": "简约"
+  },
+  "items": [
+    {
+      "category": "top",
+      "name": "白色基础衬衫",
+      "style_tags": ["简约", "基础"],
+      "season_tags": ["春", "秋"],
+      "usage_tags": ["通勤"],
+      "layer_role": "base",
+      "color": "白色",
+      "formality": 3
+    },
+    {
+      "category": "top",
+      "name": "灰色针织开衫",
+      "style_tags": ["简约", "通勤"],
+      "season_tags": ["秋", "冬"],
+      "usage_tags": ["通勤", "日常"],
+      "layer_role": "mid",
+      "color": "灰色",
+      "formality": 3
+    },
+    {
+      "category": "top",
+      "name": "卡其风衣",
+      "style_tags": ["简约", "通勤"],
+      "season_tags": ["秋", "冬"],
+      "usage_tags": ["通勤"],
+      "layer_role": "outer",
+      "color": "卡其色",
+      "formality": 4
+    },
+    {
+      "category": "bottom",
+      "name": "黑色直筒长裤",
+      "style_tags": ["简约", "通勤"],
+      "season_tags": ["春", "秋", "冬"],
+      "usage_tags": ["通勤"],
+      "layer_role": "bottom",
+      "color": "黑色",
+      "formality": 4
+    },
+    {
+      "category": "shoes",
+      "name": "白色运动鞋",
+      "style_tags": ["休闲", "简约"],
+      "season_tags": ["春", "夏", "秋"],
+      "usage_tags": ["日常"],
+      "layer_role": "shoes",
+      "color": "白色",
+      "formality": 2
+    },
+    {
+      "category": "shoes",
+      "name": "黑色短靴",
+      "style_tags": ["简约", "通勤"],
+      "season_tags": ["秋", "冬"],
+      "usage_tags": ["通勤"],
+      "layer_role": "shoes",
+      "color": "黑色",
+      "formality": 4
+    }
+  ]
+}

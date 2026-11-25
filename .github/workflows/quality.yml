@@ -1,0 +1,62 @@
+name: Quality Gate
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    services:
+      postgres:
+        image: pgvector/pgvector:pg16
+        env:
+          POSTGRES_USER: wardrobe
+          POSTGRES_PASSWORD: wardrobe
+          POSTGRES_DB: wardrobe
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U wardrobe"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 20
+    env:
+      DATABASE_URL: postgresql+asyncpg://wardrobe:wardrobe@127.0.0.1:5432/wardrobe
+      JWT_SECRET: ci-only-secret-that-is-at-least-32-bytes
+      LLM_API_KEY: ""
+      PYTHON_BIN: python
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - name: Install backend
+        working-directory: backend
+        run: pip install -r requirements.txt
+      - name: Migrate PostgreSQL
+        working-directory: backend
+        run: python scripts/migrate_db.py
+      - name: Backend tests
+        working-directory: backend
+        run: python -m unittest discover -s tests -v
+      - name: Golden recommendation set
+        working-directory: backend
+        run: python -m evaluation.evaluate_recommendations --strict
+      - name: Install frontend
+        working-directory: frontend
+        run: npm ci
+      - name: TypeScript
+        working-directory: frontend
+        run: npx tsc --noEmit --incremental false
+      - name: Install Playwright
+        working-directory: frontend
+        run: npx playwright install --with-deps chromium
+      - name: End-to-end tests
+        working-directory: frontend
+        run: npm run test:e2e
