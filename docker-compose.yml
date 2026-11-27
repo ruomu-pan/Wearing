@@ -24,6 +24,14 @@ services:
       LLM_API_BASE: ${LLM_API_BASE}
       LLM_API_KEY: ${LLM_API_KEY}
       LLM_MODEL: ${LLM_MODEL:-deepseek-flash}
+      EMBEDDING_PROVIDER: ${EMBEDDING_PROVIDER:-sentence_transformers}
+      EMBEDDING_MODEL: ${EMBEDDING_MODEL:-BAAI/bge-small-zh-v1.5}
+      EMBEDDING_DIMENSIONS: ${EMBEDDING_DIMENSIONS:-512}
+      EMBEDDING_API_BASE: ${EMBEDDING_API_BASE:-}
+      EMBEDDING_API_KEY: ${EMBEDDING_API_KEY:-}
+      EMBEDDING_BATCH_SIZE: ${EMBEDDING_BATCH_SIZE:-32}
+      EMBEDDING_VERSION: ${EMBEDDING_VERSION:-}
+      HF_HOME: /root/.cache/huggingface
       JWT_SECRET: ${JWT_SECRET}
       AUTH_COOKIE_SECURE: ${AUTH_COOKIE_SECURE:-false}
       AUTH_COOKIE_DOMAIN: ${AUTH_COOKIE_DOMAIN:-}
@@ -45,6 +53,7 @@ services:
       - "8000:8000"
     volumes:
       - wardrobe_uploads:/app/backend/uploads
+      - wardrobe_hf_cache:/root/.cache/huggingface
 
   frontend:
     build:
@@ -60,3 +69,4 @@ services:
 volumes:
   wardrobe_pgdata:
   wardrobe_uploads:
+  wardrobe_hf_cache:

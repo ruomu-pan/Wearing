@@ -2,6 +2,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import statistics
 import time
 from pathlib import Path
@@ -15,6 +16,15 @@ from app.services.weather import build_temperature_profile
 
 
 ROOT = Path(__file__).parent
+REPORT_DIR = Path(
+    os.environ.get("RECOMMENDATION_REPORT_DIR", str(ROOT / "reports"))
+)
+GOLDEN_CASES_PATH = Path(
+    os.environ.get(
+        "RECOMMENDATION_GOLDEN_CASES_PATH",
+        str(ROOT / "golden_cases.json"),
+    )
+)
 WEATHERS = {
     "spring": dict(date="2026-03-20", condition="多云", feels_like=21, feels_like_min=18,
                    feels_like_max=24, morning_temp=18, evening_temp=22,
@@ -235,10 +245,11 @@ async def evaluate() -> dict[str, Any]:
         "user_acceptance_rate": actual_user_acceptance(),
     }
     report = {"metrics": metrics, "results": results}
-    report_dir = ROOT / "reports"
+    report_dir = REPORT_DIR
     report_dir.mkdir(exist_ok=True)
     (report_dir / "latest.json").write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
-    (ROOT / "golden_cases.json").write_text(
+    GOLDEN_CASES_PATH.parent.mkdir(parents=True, exist_ok=True)
+    GOLDEN_CASES_PATH.write_text(
         json.dumps({"version": 1, "cases": cases, "weathers": WEATHERS}, ensure_ascii=False, indent=2),
         encoding="utf-8",
     )

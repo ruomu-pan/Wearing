@@ -69,6 +69,7 @@ async def chat_recommendation(
             explanation=outfit.get("explanation", ""),
             is_fallback=outfit.get("is_fallback", False),
             score_breakdown=outfit.get("score_breakdown", {}),
+            citations=outfit.get("citations", []),
         )
         for outfit in result.get("outfits", [])
     ]
@@ -85,6 +86,7 @@ async def chat_recommendation(
         candidates_by_category=candidates,
         purchase_suggestions=purchase,
         rag_sources=[source.get("title", "") for source in result.get("rag_sources", [])],
+        rag_trace=result.get("rag_trace", {}),
         trace_id=result.get("trace_id", ""),
         llm_used=result.get("llm_used", False),
     )
@@ -93,6 +95,11 @@ async def chat_recommendation(
         current_user.id,
         request,
         recommendation.model_dump(),
-        result.get("trace", {}),
+        {
+            **result.get("trace", {}),
+            "rag_trace": result.get("rag_trace", {}),
+            "tool_rounds": result.get("tool_rounds", 0),
+            "repair_rounds": result.get("repair_rounds", 0),
+        },
     )
     return ChatRecommendationResponse(parsed_request=parsed, recommendation=recommendation)

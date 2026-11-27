@@ -1,0 +1,107 @@
+[
+  {
+    "id": "rag-01",
+    "query": "通勤上班衬衫直筒长裤乐福鞋怎么搭配",
+    "relevant_titles": ["简约通勤"],
+    "preferred_styles": ["简约", "通勤"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-02",
+    "query": "早晚上班有点冷，通勤怎么叠穿",
+    "relevant_titles": ["简约通勤", "秋冬叠穿"],
+    "preferred_styles": ["简约"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-03",
+    "query": "秋冬外层中层和基础层分别负责什么",
+    "relevant_titles": ["秋冬叠穿"],
+    "preferred_styles": ["休闲"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-04",
+    "query": "叠穿如何避免厚重和颜色杂乱",
+    "relevant_titles": ["秋冬叠穿"],
+    "preferred_styles": ["简约"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-05",
+    "query": "周末逛街想要松弛舒适一点",
+    "relevant_titles": ["休闲日常"],
+    "preferred_styles": ["休闲"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-06",
+    "query": "低饱和宽松裤配棒球帽帆布包",
+    "relevant_titles": ["休闲日常"],
+    "preferred_styles": ["休闲", "街头"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-07",
+    "query": "正式约会穿结构衬衫长裙和皮鞋",
+    "relevant_titles": ["正式约会"],
+    "preferred_styles": ["正式", "优雅"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-08",
+    "query": "第一次约会不想穿得过于隆重",
+    "relevant_titles": ["正式约会"],
+    "preferred_styles": ["优雅"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-09",
+    "query": "户外跑步需要透气速干防风的衣服",
+    "relevant_titles": ["户外运动"],
+    "preferred_styles": ["运动", "户外"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-10",
+    "query": "下雨天户外活动鞋履要注意防水",
+    "relevant_titles": ["户外运动"],
+    "preferred_styles": ["运动", "户外"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-11",
+    "query": "购买建议怎么使用身高体重和三围",
+    "relevant_titles": ["身形与选购"],
+    "preferred_styles": ["简约"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-12",
+    "query": "三围数据可以直接写进模型 Prompt 吗",
+    "relevant_titles": ["身形与选购"],
+    "preferred_styles": ["简约"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-13",
+    "query": "通勤选择剪裁利落颜色克制的单品",
+    "relevant_titles": ["简约通勤"],
+    "preferred_styles": ["简约", "商务"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-14",
+    "query": "下雨天去上班，既要活动方便也要不湿鞋",
+    "relevant_titles": ["简约通勤", "户外运动"],
+    "preferred_styles": ["通勤", "户外"],
+    "must_cite": true
+  },
+  {
+    "id": "rag-15",
+    "query": "去火星潜水时应该穿什么",
+    "relevant_titles": [],
+    "preferred_styles": ["户外"],
+    "must_cite": false
+  }
+]

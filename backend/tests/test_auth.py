@@ -1,11 +1,18 @@
 import os
 import sqlite3
+import tempfile
 import unittest
 import uuid
+from pathlib import Path
 
-os.environ["DATABASE_URL"] = "sqlite+aiosqlite:///./test_auth.db"
-os.environ["UPLOAD_DIR"] = "test_auth_uploads"
+TEST_TMP = Path(tempfile.mkdtemp(prefix="aiwardrobe-auth-"))
+TEST_DB = TEST_TMP / "test_auth.db"
+os.environ["DATABASE_URL"] = f"sqlite+aiosqlite:///{TEST_DB.as_posix()}"
+os.environ["UPLOAD_DIR"] = str(TEST_TMP / "uploads")
 os.environ["JWT_SECRET"] = "test-only-secret-that-is-at-least-32-bytes"
+os.environ["EMBEDDING_PROVIDER"] = "hash"
+os.environ["EMBEDDING_MODEL"] = "test-hash-512"
+os.environ["EMBEDDING_DIMENSIONS"] = "512"
 
 from fastapi.testclient import TestClient
 
@@ -16,7 +23,7 @@ class AuthTests(unittest.TestCase):
     def test_auth_isolation_and_current_user_scoping(self):
         email = f"test-{uuid.uuid4().hex}@example.com"
         with TestClient(app) as client:
-            connection = sqlite3.connect("test_auth.db")
+            connection = sqlite3.connect(TEST_DB)
             cursor = connection.execute(
                 """
                 INSERT INTO user_profiles

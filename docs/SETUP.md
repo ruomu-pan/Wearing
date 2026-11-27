@@ -36,7 +36,33 @@ LLM_MODEL=deepseek-flash
 没有配置 Key 时，推荐使用规则回退，不会因模型不可用而失败。
 
 图片上传识别必须配置 Key；否则 `/api/upload` 会返回 503。上传图片会写入
-`backend/uploads`，衣物记录会写入 `backend/aiwardrobe_pro.db`。
+`backend/uploads`，业务记录默认写入 PostgreSQL。
+
+## 配置 Embedding
+
+默认使用本地中文 BGE：
+
+```text
+EMBEDDING_PROVIDER=sentence_transformers
+EMBEDDING_MODEL=BAAI/bge-small-zh-v1.5
+EMBEDDING_DIMENSIONS=512
+```
+
+首次启动会下载模型并生成知识片段向量。模型必须输出 512 维向量，以匹配
+`knowledge_chunks.embedding_v2`。配置变化后更新 `EMBEDDING_VERSION`，
+启动时会对缺失或旧版本的向量重新建索引。
+
+也可以配置 OpenAI-compatible Embedding API：
+
+```text
+EMBEDDING_PROVIDER=openai_compatible
+EMBEDDING_MODEL=your-embedding-model
+EMBEDDING_DIMENSIONS=512
+EMBEDDING_API_BASE=https://your-provider.example/v1
+EMBEDDING_API_KEY=...
+```
+
+`EMBEDDING_PROVIDER=hash` 只用于离线测试，不作为语义检索生产方案。
 
 ## Docker Compose
 

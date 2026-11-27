@@ -9,8 +9,9 @@
 | SQLAlchemy 2 | 异步 ORM |
 | Pydantic | 请求、响应和领域模型 |
 | httpx | 天气与 LLM 请求 |
-| SQLite | 本地开发默认数据库 |
-| PostgreSQL + pgvector | 生产部署时的向量检索扩展 |
+| PostgreSQL + pgvector | 默认业务数据库、真实向量存储与余弦检索 |
+| SQLite | 单元测试、端到端测试与旧数据迁移 |
+| sentence-transformers | 本地 BGE 中文 Embedding 生成 |
 
 ## 前端
 
@@ -26,12 +27,15 @@
 | 组件 | 默认实现 | 可替换实现 |
 | --- | --- | --- |
 | LLM | DeepSeek OpenAI-compatible API | 任意 OpenAI-compatible 服务 |
-| Embedding | 本地哈希向量 | sentence-transformers 或外部 embedding |
+| Embedding | BAAI/bge-small-zh-v1.5，512 维 | OpenAI-compatible Embedding API；测试使用哈希回退 |
+| 检索 | pgvector + 中文词项检索 + RRF 融合 | 可替换为其他 PostgreSQL 向量索引实现 |
+| RAG 评测 | Recall@4/8、MRR、引用覆盖率、引用精确率 | 黄金检索集与可选生成评测 |
 | 天气 | Open-Meteo | 自定义天气服务 |
 
 ## 为什么这样分层
 
-Agent 图、评分器、RAG 和 LLM 都通过独立服务类组织。更换大模型供应商时，不需要修改推荐流程；更换向量实现时，不需要修改 Agent 图。
+Agent 图、评分器、RAG 和 LLM 都通过独立服务类组织。上下文阶段使用最多
+3 轮的有限工具循环，推荐核心仍由确定性规则和最多 2 轮修复循环控制。
 
 ## 部署
 

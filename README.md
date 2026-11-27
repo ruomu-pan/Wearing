@@ -24,11 +24,11 @@
 
 - 后端：FastAPI、LangGraph、SQLAlchemy 2、Pydantic、httpx
 - 认证：Argon2 密码哈希、HttpOnly JWT Cookie、当前用户数据隔离
-- 数据：PostgreSQL + pgvector 默认；Alembic 管理版本；SQLite 仅保留为旧数据和回滚来源
-- 检索：BM25 风格规则分 + 可选 embedding 向量检索
+- 数据：PostgreSQL + pgvector；Alembic 管理版本；SQLite 用于测试和旧数据迁移
+- 检索：BGE 中文 Embedding + pgvector 余弦检索 + 词项检索 RRF 融合
 - 前端：Next.js、React、TypeScript、Tailwind CSS
 - 存储：本地目录或 S3 兼容对象存储（R2/COS/S3）
-- 测试：unittest + Playwright
+- 测试：unittest + 50 条推荐黄金场景 + 15 条 RAG 黄金查询 + Playwright
 - 部署：Docker Compose
 
 ## 快速开始
@@ -42,6 +42,17 @@ pip install -r requirements.txt
 python scripts/migrate_db.py
 uvicorn app.main:app --reload --port 8000
 ```
+
+默认 Embedding 配置：
+
+```text
+EMBEDDING_PROVIDER=sentence_transformers
+EMBEDDING_MODEL=BAAI/bge-small-zh-v1.5
+EMBEDDING_DIMENSIONS=512
+```
+
+首次启动会下载中文 Embedding 模型，并为知识片段生成 pgvector 向量。
+离线测试可使用 `EMBEDDING_PROVIDER=hash`，该模式只用于确定性地验证工程链路。
 
 Windows：
 
@@ -272,6 +283,7 @@ AIWardrobePro/
 
 - [系统架构](docs/ARCHITECTURE.md)
 - [Agent 与 RAG 小白指南](docs/AGENT_AND_RAG.md)
+- [RAG 评测说明](docs/RAG_EVALUATION.md)
 - [技术栈说明](docs/TECH_STACK.md)
 - [重要代码演示](docs/IMPORTANT_CODE.md)
 - [安装与运行](docs/SETUP.md)

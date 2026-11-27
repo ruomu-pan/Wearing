@@ -171,6 +171,13 @@ class OutfitPart(BaseModel):
     style_tags: list[str] = Field(default_factory=list)
 
 
+class Citation(BaseModel):
+    chunk_id: int
+    title: str
+    claim: str = ""
+    source: str | None = None
+
+
 class OutfitSuggestion(BaseModel):
     outfit_id: str
     parts: list[OutfitPart]
@@ -178,6 +185,7 @@ class OutfitSuggestion(BaseModel):
     explanation: str
     is_fallback: bool = False
     score_breakdown: dict[str, float] = Field(default_factory=dict)
+    citations: list[Citation] = Field(default_factory=list)
 
 
 class PurchaseSuggestion(BaseModel):
@@ -200,6 +208,7 @@ class RecommendationResponse(BaseModel):
     candidates_by_category: dict[str, list[CandidateDetail]]
     purchase_suggestions: list[PurchaseSuggestion]
     rag_sources: list[str]
+    rag_trace: dict[str, Any] = Field(default_factory=dict)
     trace_id: str
     llm_used: bool
 

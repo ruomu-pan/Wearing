@@ -15,8 +15,13 @@ class Settings(BaseSettings):
     llm_api_base: str = "https://api.deepseek.com"
     llm_api_key: str = ""
     llm_model: str = "deepseek-flash"
-    embedding_provider: str = "local_fallback"
-    embedding_model: str = ""
+    embedding_provider: str = "sentence_transformers"
+    embedding_model: str = "BAAI/bge-small-zh-v1.5"
+    embedding_dimensions: int = 512
+    embedding_api_base: str = ""
+    embedding_api_key: str = ""
+    embedding_batch_size: int = 32
+    embedding_version: str = ""
     frontend_origin: str = "http://localhost:3000"
     log_level: str = "INFO"
     upload_dir: str = "uploads"
@@ -56,6 +61,24 @@ class Settings(BaseSettings):
     @property
     def llm_enabled(self) -> bool:
         return bool(self.llm_api_key)
+
+    @property
+    def effective_embedding_api_base(self) -> str:
+        return self.embedding_api_base or self.llm_api_base
+
+    @property
+    def effective_embedding_api_key(self) -> str:
+        return self.embedding_api_key or self.llm_api_key
+
+    @property
+    def effective_embedding_version(self) -> str:
+        if self.embedding_version:
+            return self.embedding_version
+        return (
+            f"{self.embedding_provider}:"
+            f"{self.embedding_model}:"
+            f"{self.embedding_dimensions}"
+        )
 
 
 @lru_cache

@@ -1,5 +1,9 @@
 import { defineConfig } from "@playwright/test";
+import os from "node:os";
+import path from "node:path";
 
+const testDb = path.join(os.tmpdir(), `aiwardrobe-e2e-${process.pid}.db`);
+const testUploads = path.join(os.tmpdir(), `aiwardrobe-e2e-uploads-${process.pid}`);
 const backendCommand = process.env.PYTHON_BIN
   ? `${process.env.PYTHON_BIN} -m uvicorn app.main:app --host 127.0.0.1 --port 8010`
   : process.platform === "win32"
@@ -8,6 +12,7 @@ const backendCommand = process.env.PYTHON_BIN
 
 export default defineConfig({
   testDir: "./tests/e2e",
+  outputDir: path.join(os.tmpdir(), `aiwardrobe-playwright-${process.pid}`),
   timeout: 60_000,
   expect: { timeout: 10_000 },
   fullyParallel: false,
@@ -29,9 +34,12 @@ export default defineConfig({
       reuseExistingServer: false,
       timeout: 60_000,
       env: {
-        DATABASE_URL: "sqlite+aiosqlite:///./e2e.db",
-        UPLOAD_DIR: "e2e_uploads",
+        DATABASE_URL: `sqlite+aiosqlite:///${testDb.replace(/\\/g, "/")}`,
+        UPLOAD_DIR: testUploads,
         LLM_API_KEY: "",
+        EMBEDDING_PROVIDER: "hash",
+        EMBEDDING_MODEL: "test-hash-512",
+        EMBEDDING_DIMENSIONS: "512",
         JWT_SECRET: "e2e-only-secret-that-is-at-least-32-bytes",
         DAILY_RECOMMENDATION_LIMIT: "1000",
         DAILY_UPLOAD_LIMIT: "1000",

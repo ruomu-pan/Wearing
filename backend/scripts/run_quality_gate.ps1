@@ -7,10 +7,15 @@ $python = "D:\anaconda3\envs\aiwardrobe\python.exe"
 Push-Location $backend
 try {
     $env:PYTHONPATH = (Get-Location).Path
+    $env:EMBEDDING_PROVIDER = "hash"
+    $env:EMBEDDING_MODEL = "test-hash-512"
+    $env:EMBEDDING_DIMENSIONS = "512"
     & $python -m unittest discover -s tests -v
     if ($LASTEXITCODE -ne 0) { throw "backend tests failed" }
     & $python -m evaluation.evaluate_recommendations --strict
     if ($LASTEXITCODE -ne 0) { throw "recommendation quality gate failed" }
+    & $python -m evaluation.evaluate_rag --strict
+    if ($LASTEXITCODE -ne 0) { throw "RAG quality gate failed" }
 } finally {
     Pop-Location
 }

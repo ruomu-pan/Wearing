@@ -16,6 +16,12 @@ type Outfit = {
   score: number;
   explanation: string;
   is_fallback: boolean;
+  citations?: Array<{
+    chunk_id: number;
+    title: string;
+    claim: string;
+    source?: string | null;
+  }>;
   parts: OutfitPart[];
 };
 type Recommendation = {
@@ -285,6 +291,12 @@ export default function RecommendPage() {
                 ))}
               </div>
               <p className="mt-4 text-sm leading-relaxed text-gray-700">{outfit.explanation}</p>
+              {Boolean(outfit.citations?.length) && (
+                <div className="mt-3 rounded-2xl bg-blue-50 px-3 py-2 text-xs text-blue-900">
+                  <span className="font-medium">知识依据：</span>
+                  {outfit.citations?.map((citation) => citation.title).join("、")}
+                </div>
+              )}
             </div>
           ))}
 

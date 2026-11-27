@@ -9,8 +9,9 @@ flowchart LR
   UI["Next.js 前端"] --> API["FastAPI /api"]
   API --> G["LangGraph Agent"]
   G --> W["天气服务"]
-  G --> DB["SQLAlchemy + SQLite/PostgreSQL"]
-  G --> RAG["风格知识检索"]
+  G --> DB["SQLAlchemy + PostgreSQL"]
+  G --> T["有限工具调用循环"]
+  T --> RAG["BGE Embedding + pgvector + RRF"]
   G --> S["规则评分"]
   G --> LLM["OpenAI 兼容 LLM"]
   S --> O["Top-K 组合与叠穿"]
@@ -34,15 +35,22 @@ flowchart LR
 后端使用 LangGraph 定义状态图：
 
 ```text
-load_context
+resolve_context
+  -> planner <-> tools
+  -> finalize_context
   -> retrieve_knowledge
   -> score_candidates
   -> compose_outfits
-  -> explain_outfits
+  -> validate_constraints
+      -> explain_outfits
+      -> repair_outfits -> validate_constraints
+      -> purchase_advice
   -> END
 ```
 
-每个节点都只读取和写入明确的状态字段。这样可以单独测试每一个节点，也可以把 RAG、评分或 LLM 替换成其他实现。
+上下文工具循环最多 3 轮，修复循环最多 2 轮，并受 LangGraph
+`recursion_limit` 约束。工具通过 `ToolRuntime` 获取数据库会话和当前用户 ID，
+不能跨用户读取衣物。
 
 ## 数据流
 
@@ -50,14 +58,15 @@ load_context
 
 ```text
 profile + location + goal + top_k + max_outfits
-  -> 天气
+  -> 天气/衣橱/知识工具循环
   -> 风格偏好
-  -> RAG 风格知识
+  -> BGE 查询向量 + pgvector + 词项 RRF
   -> 衣橱候选中硬过滤
   -> 每类保留 Top-K 并打分
   -> 按叠穿层组合
-  -> LLM 解释
-  -> 决策 Trace
+  -> 约束校验与有限修复
+  -> LLM 解释与引用校验
+  -> 推荐 Trace + RAG Trace
 ```
 
 ## 隐私边界

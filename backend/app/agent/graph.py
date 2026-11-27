@@ -4,8 +4,11 @@ import json
 import uuid
 from typing import Any
 
+from langchain_core.messages import HumanMessage
 from langgraph.graph import END, StateGraph
 
+from app.agent.context import AgentContext
+from app.agent.context_graph import context_agent
 from app.agent.state import AgentState
 from app.db.models import UserProfile, WardrobeItem
 from app.domain.schemas import CandidateDetail
@@ -47,26 +50,40 @@ async def load_context(state: AgentState) -> AgentState:
 
 
 async def retrieve_knowledge(state: AgentState) -> AgentState:
-    # RagService 需要 session，真正的 session 由外层注入到 state。
+    if state.get("rag_sources"):
+        return {
+            "rag_sources": state["rag_sources"],
+            "rag_hits": state.get("rag_hits", []),
+            "rag_trace": state.get("rag_trace", {}),
+        }
+
     session = state.get("session")
     query = f"{state['request'].get('goal')} {sorted(state['preferred_styles'])} {state['temperature_profile']['label']}"
     if session is not None:
-        chunks = await RagService(session).retrieve(
+        chunks, rag_trace = await RagService(session).retrieve_with_trace(
             query=query,
             preferred_styles=state["preferred_styles"],
             top_k=4,
         )
-        state["rag_sources"] = [
+        rag_sources = [
             {
+                "chunk_id": chunk.id,
                 "title": chunk.title.lstrip("# ").strip(),
                 "content": chunk.content,
                 "source": chunk.source,
             }
             for chunk in chunks
         ]
+        rag_hits = rag_trace.get("ranking", [])
     else:
-        state["rag_sources"] = []
-    return {"rag_sources": state["rag_sources"]}
+        rag_sources = []
+        rag_hits = []
+        rag_trace = {}
+    return {
+        "rag_sources": rag_sources,
+        "rag_hits": rag_hits,
+        "rag_trace": rag_trace,
+    }
 
 
 async def score_candidates(state: AgentState) -> AgentState:
@@ -177,6 +194,10 @@ async def compose_outfits(state: AgentState) -> AgentState:
     profile = state.get("profile_object") or state["profile"]
     top_k = request.get("top_k", 5)
     max_outfits = request.get("max_outfits", 3)
+    repair_round = int(state.get("repair_rounds", 0))
+    candidate_window = min(10, top_k + repair_round * 2)
+    candidate_offset = repair_round * max_outfits
+    attempted_signatures = set(state.get("attempted_signatures", []))
     temperature_profile = state["temperature_profile"]
     slots = layer_slots(temperature_profile)
     required_slots = set(request.get("required_slots", []))
@@ -206,7 +227,11 @@ async def compose_outfits(state: AgentState) -> AgentState:
         outfit_score = 0.0
         selected_items: list[dict[str, Any]] = []
         for slot in slots:
-            selected = _pick_candidate(candidates.get(slot, []), top_k, index)
+            selected = _pick_candidate(
+                candidates.get(slot, []),
+                candidate_window,
+                candidate_offset + index,
+            )
             if selected is None:
                 continue
             used_ids.add(selected["item_id"])
@@ -231,7 +256,11 @@ async def compose_outfits(state: AgentState) -> AgentState:
             signature = tuple(
                 sorted((part["layer"], part["item_id"]) for part in parts)
             )
-            if signature in seen_signatures:
+            signature_key = json.dumps(signature, ensure_ascii=False)
+            if (
+                signature in seen_signatures
+                or signature_key in attempted_signatures
+            ):
                 continue
             seen_signatures.add(signature)
             outfits.append(
@@ -272,6 +301,34 @@ async def compose_outfits(state: AgentState) -> AgentState:
             "outfit_count": len(outfits),
             "used_item_ids": sorted(used_ids),
             "missing_categories": sorted(set(missing_categories)),
+            "repair_round": repair_round,
+            "candidate_window": candidate_window,
+        },
+    }
+
+
+async def repair_outfits(state: AgentState) -> AgentState:
+    repair_round = min(int(state.get("repair_rounds", 0)) + 1, 2)
+    repaired_state: AgentState = {
+        **state,
+        "repair_rounds": repair_round,
+        "outfits": [],
+        "route": "repair",
+        "trace": {
+            **state.get("trace", {}),
+            "stage": "repairing",
+            "route": "repair",
+            "repair_round": repair_round,
+        },
+    }
+    result = await compose_outfits(repaired_state)
+    return {
+        **result,
+        "repair_rounds": repair_round,
+        "route": "repair",
+        "trace": {
+            **result.get("trace", {}),
+            "repair_round": repair_round,
         },
     }
 
@@ -297,9 +354,17 @@ async def validate_constraints(state: AgentState) -> AgentState:
 
     validated: list[dict[str, Any]] = []
     violations: list[str] = []
+    attempted_signatures = set(state.get("attempted_signatures", []))
     for outfit in state.get("outfits", []):
         item_ids = [part["item_id"] for part in outfit.get("parts", [])]
         layers = {part["layer"] for part in outfit.get("parts", [])}
+        signature = tuple(
+            sorted(
+                (part["layer"], part["item_id"])
+                for part in outfit.get("parts", [])
+            )
+        )
+        attempted_signatures.add(json.dumps(signature, ensure_ascii=False))
         problems: list[str] = []
         if len(item_ids) != len(set(item_ids)):
             problems.append("duplicate_items")
@@ -321,11 +386,37 @@ async def validate_constraints(state: AgentState) -> AgentState:
     return {
         "outfits": validated,
         "constraint_violations": violations,
+        "attempted_signatures": sorted(attempted_signatures),
         "trace": {
             **state.get("trace", {}),
             "stage": "constraints_validated",
             "constraint_violations": violations,
             "validated_outfit_count": len(validated),
+            "attempted_signature_count": len(attempted_signatures),
+        },
+    }
+
+
+def route_after_validation(state: AgentState) -> str:
+    if state.get("outfits"):
+        return "explain"
+    if (
+        state.get("constraint_violations")
+        and int(state.get("repair_rounds", 0)) < 2
+    ):
+        return "repair"
+    return "purchase"
+
+
+async def purchase_advice(state: AgentState) -> AgentState:
+    return {
+        "outfits": [],
+        "route": "purchase",
+        "trace": {
+            **state.get("trace", {}),
+            "stage": "purchase_advice",
+            "route": "purchase",
+            "reason": "no_valid_outfits",
         },
     }
 
@@ -344,7 +435,14 @@ def _fallback_explanations(
         )
         if tips:
             explanation += " " + " ".join(tips)
-        result.append({**outfit, "explanation": explanation, "is_fallback": True})
+        result.append(
+            {
+                **outfit,
+                "explanation": explanation,
+                "is_fallback": True,
+                "citations": [],
+            }
+        )
     return result
 
 
@@ -359,12 +457,19 @@ async def explain_outfits(state: AgentState) -> AgentState:
         for category, values in state["candidate_details"].items()
     }
     rag_text = "\n".join(
-        f"- {source['title']}: {source['content'][:200]}" for source in state.get("rag_sources", [])
+        (
+            f"- chunk_id={source.get('chunk_id')}, "
+            f"title={source['title']}: {source['content'][:500]}"
+        )
+        for source in state.get("rag_sources", [])
     )
     system = (
         "你是专业穿搭顾问。只解释已给出的候选，不编造候选或分数。"
         "面向用户使用中文衣物名称和‘内搭/中层/外套/下装/鞋履’等友好标签；"
-        "禁止在解释中输出 item_id、outfit_id、mid/base 等内部字段。输出严格 JSON。"
+        "禁止在解释中输出 item_id、outfit_id、mid/base 等内部字段。"
+        "每套解释只能引用 rag_knowledge 中出现的 chunk_id；没有依据时 citations 返回空数组。"
+        "输出严格 JSON：{\"outfits\":[{\"outfit_id\":\"outfit-1\","
+        "\"explanation\":\"...\",\"citations\":[{\"chunk_id\":1,\"claim\":\"...\"}]}]}。"
     )
     user = json.dumps(
         {
@@ -378,7 +483,8 @@ async def explain_outfits(state: AgentState) -> AgentState:
             "explicit_style": profile.get("explicit_style"),
             "instruction": (
                 "为每个 outfit 生成自然中文 explanation，说明场景、风格、温度和叠穿关系；"
-                "不要提及 item_id、outfit_id、分数、mid/base 等内部字段，也不要提及幸运色或星座。"
+                "只使用提供的 RAG 知识作为可引用依据；citations 只能使用提供的 chunk_id。"
+                "不要提及 item_id、分数、mid/base 等内部字段，也不要提及幸运色或星座。"
             ),
         },
         ensure_ascii=False,
@@ -395,6 +501,11 @@ async def explain_outfits(state: AgentState) -> AgentState:
                 state["weather"].get("tips", []),
             )
         }
+        sources_by_id = {
+            int(source["chunk_id"]): source
+            for source in state.get("rag_sources", [])
+            if source.get("chunk_id") is not None
+        }
         used_llm = False
         for outfit in outfits:
             match = next(
@@ -403,12 +514,35 @@ async def explain_outfits(state: AgentState) -> AgentState:
             )
             explanation = match.get("explanation") if isinstance(match, dict) else None
             if isinstance(explanation, str) and explanation.strip():
+                citations = []
+                for citation in (
+                    match.get("citations", [])
+                    if isinstance(match, dict)
+                    else []
+                ):
+                    try:
+                        chunk_id = int(citation.get("chunk_id"))
+                    except (TypeError, ValueError, AttributeError):
+                        continue
+                    source = sources_by_id.get(chunk_id)
+                    if source is None:
+                        continue
+                    citations.append(
+                        {
+                            "chunk_id": chunk_id,
+                            "title": source["title"],
+                            "claim": str(citation.get("claim") or "").strip(),
+                            "source": source.get("source"),
+                        }
+                    )
                 outfit["explanation"] = explanation.strip()
                 outfit["is_fallback"] = False
+                outfit["citations"] = citations
                 used_llm = True
             else:
                 outfit["explanation"] = fallback_by_id[outfit["outfit_id"]]
                 outfit["is_fallback"] = True
+                outfit["citations"] = []
         return {"outfits": outfits, "llm_used": used_llm}
     except Exception:
         return {
@@ -422,20 +556,32 @@ async def explain_outfits(state: AgentState) -> AgentState:
 
 
 def build_graph():
-    graph = StateGraph(AgentState)
-    graph.add_node("load_context", load_context)
+    graph = StateGraph(AgentState, context_schema=AgentContext)
+    graph.add_node("resolve_context", context_agent)
     graph.add_node("retrieve_knowledge", retrieve_knowledge)
     graph.add_node("score_candidates", score_candidates)
     graph.add_node("compose_outfits", compose_outfits)
     graph.add_node("validate_constraints", validate_constraints)
+    graph.add_node("repair_outfits", repair_outfits)
+    graph.add_node("purchase_advice", purchase_advice)
     graph.add_node("explain_outfits", explain_outfits)
-    graph.set_entry_point("load_context")
-    graph.add_edge("load_context", "retrieve_knowledge")
+    graph.set_entry_point("resolve_context")
+    graph.add_edge("resolve_context", "retrieve_knowledge")
     graph.add_edge("retrieve_knowledge", "score_candidates")
     graph.add_edge("score_candidates", "compose_outfits")
     graph.add_edge("compose_outfits", "validate_constraints")
-    graph.add_edge("validate_constraints", "explain_outfits")
+    graph.add_conditional_edges(
+        "validate_constraints",
+        route_after_validation,
+        {
+            "explain": "explain_outfits",
+            "repair": "repair_outfits",
+            "purchase": "purchase_advice",
+        },
+    )
+    graph.add_edge("repair_outfits", "validate_constraints")
     graph.add_edge("explain_outfits", END)
+    graph.add_edge("purchase_advice", END)
     return graph.compile()
 
 
@@ -449,20 +595,47 @@ async def run_outfit_agent(
     session,
 ) -> dict[str, Any]:
     trace_id = uuid.uuid4().hex
+    profile_payload = {
+        "id": profile.id,
+        "explicit_style": profile.explicit_style,
+        "learned_style_weights": profile.learned_style_weights or {},
+    }
+    initial_preferred_styles = (
+        {request["style_override"]}
+        if request.get("style_override")
+        else preferred_styles(profile, request.get("goal") or "日常")
+    )
     initial_state: AgentState = {
-        "profile": {
-            "id": profile.id,
-            "explicit_style": profile.explicit_style,
-            "learned_style_weights": profile.learned_style_weights or {},
-        },
+        "messages": [
+            HumanMessage(
+                content=json.dumps(
+                    {
+                        "request": request,
+                        "profile": profile_payload,
+                        "wardrobe_item_count": len(wardrobe),
+                    },
+                    ensure_ascii=False,
+                )
+            )
+        ],
+        "profile": profile_payload,
         "profile_object": profile,
         "request": request,
+        "preferred_styles": initial_preferred_styles,
         "wardrobe": [],
         "wardrobe_objects": wardrobe,
         "session": session,
+        "tool_rounds": 0,
+        "repair_rounds": 0,
+        "attempted_signatures": [],
+        "route": "gather_context",
         "trace_id": trace_id,
         "trace": {"trace_id": trace_id},
     }
-    result = await outfit_agent.ainvoke(initial_state)
+    result = await outfit_agent.ainvoke(
+        initial_state,
+        context=AgentContext(session=session, profile_id=profile.id),
+        config={"recursion_limit": 20},
+    )
     result["trace_id"] = trace_id
     return result

@@ -16,4 +16,4 @@ async def seed(
     session: AsyncSession = Depends(get_session),
 ):
     count = await seed_knowledge(session)
-    return {"message": f"已写入 {count} 条知识片段"}
+    return {"message": f"知识库同步完成，处理 {count} 条知识片段"}

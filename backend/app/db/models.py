@@ -5,6 +5,7 @@ from typing import Any
 
 from sqlalchemy import Boolean, DateTime, Float, ForeignKey, Integer, JSON, String, Text
 from sqlalchemy.orm import Mapped, mapped_column, relationship
+from pgvector.sqlalchemy import Vector
 
 from app.db.base import Base
 
@@ -90,6 +91,15 @@ class KnowledgeChunk(Base):
     source: Mapped[str] = mapped_column(String(255))
     tags: Mapped[list[str]] = mapped_column(JSON, default=list)
     embedding: Mapped[list[float] | None] = mapped_column(JSON, nullable=True)
+    embedding_v2: Mapped[list[float] | None] = mapped_column(
+        Vector(512).with_variant(JSON, "sqlite"),
+        nullable=True,
+    )
+    embedding_model: Mapped[str | None] = mapped_column(String(120), nullable=True)
+    embedding_version: Mapped[str | None] = mapped_column(String(80), nullable=True)
+    content_hash: Mapped[str | None] = mapped_column(
+        String(64), nullable=True, index=True
+    )
     created_at: Mapped[datetime] = mapped_column(DateTime, default=datetime.utcnow)
 
 

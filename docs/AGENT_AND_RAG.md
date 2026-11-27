@@ -8,23 +8,32 @@
 
 ```python
 class AgentState(TypedDict, total=False):
+    messages: list
     profile: dict
     request: dict
     weather: dict
     temperature_profile: dict
     rag_sources: list
+    rag_trace: dict
     candidate_details: dict
     outfits: list
+    tool_rounds: int
+    repair_rounds: int
     trace: dict
 ```
 
-LangGraph 负责按顺序调用这些节点。你可以把节点理解为流水线上的工人：
+LangGraph 负责根据当前状态选择节点。你可以把节点理解为流水线上的工人：
 
-- `load_context`：读取用户和目标，获取天气。
+- `resolve_context`：运行 planner 与 ToolNode 子图，最多调用 3 轮工具。
+- `lookup_weather` / `search_wardrobe` / `retrieve_style_guidance`：
+  分别获取天气、当前用户衣物和带引用 ID 的风格知识。
 - `retrieve_knowledge`：检索风格知识。
 - `score_candidates`：给每个类别里的衣物打分。
 - `compose_outfits`：按叠穿层组合出 1-3 套衣服。
-- `explain_outfits`：调用 LLM 生成解释，失败就使用规则文案。
+- `validate_constraints`：执行硬约束。
+- `repair_outfits`：发生违规时最多修复 2 轮。
+- `purchase_advice`：无法生成合格方案时返回补购方向。
+- `explain_outfits`：调用 LLM 生成解释和引用，失败就使用规则文案。
 
 ## 为什么不能让 LLM 直接选
 
@@ -68,12 +77,35 @@ RAG 的全称是 Retrieval-Augmented Generation，先检索，再生成。
 
 ```text
 查询“通勤 + 简约 + 偏凉”
-  -> 关键词匹配 + 向量相似度
+  -> BAAI/bge-small-zh-v1.5 生成 512 维查询向量
+  -> PostgreSQL pgvector 余弦距离检索
+  -> 中文词项检索
+  -> Reciprocal Rank Fusion 融合
   -> 检索最相关的 4 段知识
-  -> 作为 LLM 的参考
+  -> 作为 LLM 的参考并生成可校验 chunk_id 引用
 ```
 
-默认使用一个无需下载模型的本地哈希向量。要使用更强的语义检索时，可以替换为 `sentence-transformers` 或接入外部 embedding API。
+默认使用本地 BGE 中文 Embedding。也支持 OpenAI-compatible Embedding API；
+`hash` 仅用于离线测试。向量存储在 `knowledge_chunks.embedding_v2`，
+`embedding_version` 用于隔离不同模型的向量。
+
+## RAG 评测
+
+运行：
+
+```powershell
+cd backend
+$env:PYTHONPATH=(Get-Location).Path
+python -m evaluation.evaluate_rag --strict
+```
+
+指标包括 Recall@4、Recall@8、MRR@8、HitRate@4。添加
+`--with-generation` 后还会调用 LLM，计算引用覆盖率、引用精确率和幻觉引用率。
+评测集位于 `evaluation/rag_cases.json`，报告写入
+`evaluation/reports/rag_latest.json`。
+
+引用覆盖率定义为：至少包含一个有效相关引用的回答数，除以应使用 RAG
+依据的回答数。引用精确率定义为：有效引用数，除以模型输出的全部引用数。
 
 ## 决策 Trace
 

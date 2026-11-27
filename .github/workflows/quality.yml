@@ -25,6 +25,9 @@ jobs:
       DATABASE_URL: postgresql+asyncpg://wardrobe:wardrobe@127.0.0.1:5432/wardrobe
       JWT_SECRET: ci-only-secret-that-is-at-least-32-bytes
       LLM_API_KEY: ""
+      EMBEDDING_PROVIDER: hash
+      EMBEDDING_MODEL: test-hash-512
+      EMBEDDING_DIMENSIONS: "512"
       PYTHON_BIN: python
     steps:
       - uses: actions/checkout@v4
@@ -48,6 +51,9 @@ jobs:
       - name: Golden recommendation set
         working-directory: backend
         run: python -m evaluation.evaluate_recommendations --strict
+      - name: RAG retrieval evaluation
+        working-directory: backend
+        run: python -m evaluation.evaluate_rag --strict
       - name: Install frontend
         working-directory: frontend
         run: npm ci

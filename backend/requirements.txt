@@ -19,3 +19,5 @@ psycopg[binary]
 asyncpg
 alembic
 boto3
+pgvector
+sentence-transformers
