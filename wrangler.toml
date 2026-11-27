@@ -13,3 +13,11 @@ run_worker_first = true
 
 [observability]
 enabled = true
+
+[[routes]]
+pattern = "wearing.de5.net"
+custom_domain = true
+
+[[routes]]
+pattern = "api.wearing.de5.net"
+custom_domain = true

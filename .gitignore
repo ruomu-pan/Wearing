@@ -2,6 +2,7 @@
 .env.local
 .env.cloudflare.local
 .wrangler/
+.wrangler-config/
 backend/.venv/
 backend/uploads/*
 !backend/uploads/.gitkeep
