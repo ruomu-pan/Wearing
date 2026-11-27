@@ -44,6 +44,8 @@ jobs:
         run: pip install -r requirements.txt
       - name: Migrate PostgreSQL
         working-directory: backend
+        env:
+          PYTHONPATH: .
         run: python scripts/migrate_db.py
       - name: Backend tests
         working-directory: backend
