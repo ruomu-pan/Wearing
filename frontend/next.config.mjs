@@ -1,8 +1,14 @@
 /** @type {import('next').NextConfig} */
+const isCloudflareWorker = process.env.CLOUDFLARE_WORKER === "1";
+
 const nextConfig = {
-  output: "standalone",
+  output: isCloudflareWorker ? "export" : "standalone",
   distDir: process.env.NEXT_DIST_DIR || ".next",
+  images: {
+    unoptimized: true,
+  },
   async rewrites() {
+    if (isCloudflareWorker) return [];
     return [
       {
         source: "/api/:path*",

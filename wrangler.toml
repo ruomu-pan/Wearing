@@ -1,0 +1,15 @@
+name = "aiwardrobe"
+main = "./worker/index.js"
+compatibility_date = "2026-11-27"
+workers_dev = true
+
+[vars]
+BACKEND_ORIGIN = "https://nova-nat-version-retro.trycloudflare.com"
+
+[assets]
+directory = "./frontend/.next-worker"
+binding = "ASSETS"
+run_worker_first = true
+
+[observability]
+enabled = true
