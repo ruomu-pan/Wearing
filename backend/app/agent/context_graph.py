@@ -34,6 +34,40 @@ def _tool_call(name: str, args: dict[str, Any]) -> dict[str, Any]:
     }
 
 
+def _fallback_tool_calls(
+    completed_tools: set[str],
+    request: dict[str, Any],
+    state: AgentState,
+) -> list[dict[str, Any]]:
+    calls: list[dict[str, Any]] = []
+    if "lookup_weather" not in completed_tools:
+        calls.append(
+            _tool_call(
+                "lookup_weather",
+                {
+                    "location": request["location"],
+                    "target_date": request.get("target_date"),
+                },
+            )
+        )
+    if "retrieve_style_guidance" not in completed_tools:
+        calls.append(
+            _tool_call(
+                "retrieve_style_guidance",
+                {
+                    "query": (
+                        f"{request.get('goal', '日常')} "
+                        f"{state.get('preferred_styles', set())}"
+                    ),
+                    "preferred_styles": sorted(
+                        state.get("preferred_styles", set())
+                    ),
+                },
+            )
+        )
+    return calls
+
+
 async def plan_next_tools(state: AgentState) -> AgentState:
     settings = get_settings()
     rounds = int(state.get("tool_rounds", 0))
@@ -49,16 +83,6 @@ async def plan_next_tools(state: AgentState) -> AgentState:
             },
         }
 
-    if not settings.llm_enabled:
-        return {
-            "messages": [AIMessage(content="未配置 LLM，使用确定性上下文采集。")],
-            "route": "finalize_context",
-            "trace": {
-                **state.get("trace", {}),
-                "tool_loop_stopped": "llm_not_configured",
-            },
-        }
-
     tool_history = [
         {
             "tool": message.name or "unknown",
@@ -67,6 +91,28 @@ async def plan_next_tools(state: AgentState) -> AgentState:
         for message in state.get("messages", [])
         if isinstance(message, ToolMessage)
     ][-6:]
+    completed_tools = {item["tool"] for item in tool_history}
+
+    if not settings.llm_enabled:
+        fallback_calls = _fallback_tool_calls(
+            completed_tools,
+            request,
+            state,
+        )
+        message = AIMessage(content="", tool_calls=fallback_calls)
+        return {
+            "messages": [message],
+            "tool_rounds": rounds + 1,
+            "route": "tools" if message.tool_calls else "finalize_context",
+            "trace": {
+                **state.get("trace", {}),
+                "tool_round": rounds + 1,
+                "planner_mode": "deterministic_fallback",
+                "planner_tool_calls": [
+                    call["name"] for call in message.tool_calls
+                ],
+            },
+        }
     payload = {
         "request": request,
         "profile": state.get("profile", {}),
@@ -119,33 +165,11 @@ async def plan_next_tools(state: AgentState) -> AgentState:
         error = None
     except Exception as exc:
         logger.warning("tool planner failed: %s", exc)
-        completed_tools = {item["tool"] for item in tool_history}
-        fallback_calls = []
-        if "lookup_weather" not in completed_tools:
-            fallback_calls.append(
-                _tool_call(
-                    "lookup_weather",
-                    {
-                        "location": request["location"],
-                        "target_date": request.get("target_date"),
-                    },
-                )
-            )
-        if "retrieve_style_guidance" not in completed_tools:
-            fallback_calls.append(
-                _tool_call(
-                    "retrieve_style_guidance",
-                    {
-                        "query": (
-                            f"{request.get('goal', '日常')} "
-                            f"{state.get('preferred_styles', set())}"
-                        ),
-                        "preferred_styles": sorted(
-                            state.get("preferred_styles", set())
-                        ),
-                    },
-                )
-            )
+        fallback_calls = _fallback_tool_calls(
+            completed_tools,
+            request,
+            state,
+        )
         message = AIMessage(
             content="",
             tool_calls=fallback_calls,
