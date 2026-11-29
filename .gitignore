@@ -1,8 +1,10 @@
 .env
 .env.local
 .env.cloudflare.local
+.env.railway.local
 .wrangler/
 .wrangler-config/
+.railway/
 backend/.venv/
 backend/uploads/*
 !backend/uploads/.gitkeep

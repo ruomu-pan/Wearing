@@ -3,6 +3,7 @@ import unittest
 from pathlib import Path
 
 from app.agent.graph import validate_constraints
+from app.core.config import Settings
 from app.services.storage import LocalStorage
 
 
@@ -16,6 +17,14 @@ class StorageTests(unittest.TestCase):
             self.assertEqual(storage.read(path), b"image-bytes")
             storage.delete(path)
             self.assertFalse((Path(directory) / path.removeprefix("/uploads/")).exists())
+
+    def test_managed_postgres_urls_are_normalized_for_asyncpg(self):
+        for prefix in ("postgres://", "postgresql://"):
+            settings = Settings(
+                _env_file=None,
+                database_url=f"{prefix}user:password@db.example.com:5432/wardrobe",
+            )
+            self.assertTrue(settings.database_url.startswith("postgresql+asyncpg://"))
 
 
 class ConstraintValidationTests(unittest.IsolatedAsyncioTestCase):
