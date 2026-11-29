@@ -3,6 +3,12 @@
 该方案把 FastAPI 后端、PostgreSQL 和衣物图片持久卷部署到 Railway。
 部署完成后，本机 FastAPI、Docker 数据库和 `cloudflared` 都可以停止。
 
+当前线上后端：
+
+```text
+https://aiwardrobe-api-production.up.railway.app
+```
+
 ## 架构
 
 ```text
@@ -25,6 +31,8 @@
 7. 点击 **Create**，通过 pgvector 模板创建 PostgreSQL：
    <https://railway.com/deploy/pgvector>
 8. 把 pgvector 服务部署到同一个 Railway 项目中。
+
+仓库已经完成上述资源创建。不要重复新建项目，只在新环境重建时需要执行。
 
 ## 后端变量
 
@@ -78,3 +86,18 @@ POST https://wearing.de5.net/api/chat/recommendation
 
 全部通过后，可以停止本机 FastAPI、`cloudflared` 和 Docker 数据库。
 本地 PostgreSQL 建议先保留几天作为备份，再自行删除。
+
+## 更新后端
+
+代码修改后，在项目根目录执行：
+
+```powershell
+npm install
+npm run railway:deploy
+```
+
+部署完成后检查：
+
+```powershell
+curl.exe https://wearing.de5.net/api/health
+```

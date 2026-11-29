@@ -4,10 +4,11 @@
 .env.railway.local
 .wrangler/
 .wrangler-config/
-.railway/
 backend/.venv/
 backend/uploads/*
 !backend/uploads/.gitkeep
+backups/
+node_modules/
 backend/e2e_uploads/
 backend/test_auth_uploads/
 backend/*.db

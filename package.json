@@ -1,0 +1,11 @@
+{
+  "name": "aiwardrobe-infrastructure",
+  "private": true,
+  "scripts": {
+    "railway:deploy": "railway up --service aiwardrobe-api --detach --json"
+  },
+  "devDependencies": {
+    "@railway/cli": "^5.77.0",
+    "railway": "^3.19.1"
+  }
+}
