@@ -19,18 +19,23 @@ def score_item(item, *, allowed_seasons, goal, preferred, weather):
 
 ## 2. Agent 图
 
-文件：`backend/app/agent/graph.py`
+文件：`backend/app/agent/graph_builder.py`
 
 ```python
-graph = StateGraph(AgentState)
-graph.add_node("load_context", load_context)
+graph = StateGraph(AgentState, context_schema=AgentContext)
+graph.add_node("resolve_context", resolve_context)
 graph.add_node("retrieve_knowledge", retrieve_knowledge)
 graph.add_node("score_candidates", score_candidates)
 graph.add_node("compose_outfits", compose_outfits)
+graph.add_node("validate_constraints", validate_constraints)
+graph.add_node("repair_outfits", repair_outfits)
 graph.add_node("explain_outfits", explain_outfits)
+return graph.compile(checkpointer=checkpointer)
 ```
 
-LangGraph 的节点返回部分状态，框架负责合并状态并按边流转。
+LangGraph 的节点返回部分状态，框架负责合并状态并按边流转。业务节点位于
+`backend/app/agent/nodes/`，数据库 Session 等运行时依赖通过 `AgentContext` 注入，
+不会写入 Checkpoint。`graph.py` 仅保留兼容导出。
 
 ## 3. Top-K 组合
 
@@ -49,20 +54,19 @@ def _pick_candidate(candidates, used_ids, k):
 文件：`backend/app/services/rag.py`
 
 ```python
-class RagService:
-    async def retrieve(self, query, preferred_styles, top_k=4):
-        ...
-        keyword_score = _bm25_score(query_tokens, doc_tokens)
-        vector_score = _cosine(query_vector, chunk.embedding) * 2.0
-        ranked.sort(key=lambda pair: pair[0], reverse=True)
-        return [chunk for _, chunk in ranked[:top_k]]
+fused_ids = reciprocal_rank_fusion(
+    vector_ids=vector_ids,
+    lexical_ids=lexical_ids,
+    k=60,
+)
 ```
 
-默认本地向量是一个轻量哈希向量，允许项目在没有外部模型时跑通 RAG。
+生产默认使用 BGE 512 维向量和 pgvector 余弦距离；词项候选先在 SQL 中限定范围，
+再与向量排名做 RRF 融合。哈希 Embedding 仅用于离线测试。
 
 ## 5. LLM 解释回退
 
-文件：`backend/app/services/llm.py`
+文件：`backend/app/agent/nodes/explanation.py`
 
 ```python
 class LLMService:

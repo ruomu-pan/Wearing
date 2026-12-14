@@ -226,11 +226,17 @@ class ChatRecommendationRequest(BaseModel):
     message: str = Field(min_length=1, max_length=500)
     history: list[dict[str, str]] = Field(default_factory=list)
     previous_request: dict[str, Any] | None = None
+    thread_id: str | None = Field(default=None, max_length=64)
+    client_message_id: str | None = Field(default=None, max_length=80)
+    resume: bool = False
 
 
 class ChatRecommendationResponse(BaseModel):
     parsed_request: dict[str, Any]
     recommendation: "RecommendationResponse"
+    thread_id: str | None = None
+    run_id: str | None = None
+    context_manifest: dict[str, Any] = Field(default_factory=dict)
 
 
 class FavoriteOutfitCreate(BaseModel):
@@ -247,3 +253,78 @@ class FavoriteOutfitResponse(BaseModel):
     name: str | None
     outfit: dict[str, Any]
     created_at: datetime
+
+
+class ConversationCreate(BaseModel):
+    title: str | None = Field(default=None, max_length=160)
+
+
+class ConversationUpdate(BaseModel):
+    title: str = Field(min_length=1, max_length=160)
+
+
+class ConversationThreadResponse(BaseModel):
+    id: str
+    title: str
+    status: str
+    active_run_id: str | None = None
+    current_request: dict[str, Any] = Field(default_factory=dict)
+    summary_version: int = 0
+    created_at: datetime
+    updated_at: datetime
+    message_count: int = 0
+
+
+class ConversationMessageResponse(BaseModel):
+    id: int
+    thread_id: str
+    role: str
+    content: str
+    metadata: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+
+
+class ConversationRunResponse(BaseModel):
+    id: str
+    thread_id: str
+    client_message_id: str | None = None
+    status: str
+    parsed_request: dict[str, Any] = Field(default_factory=dict)
+    trace_id: str | None = None
+    error_code: str | None = None
+    error_message: str | None = None
+    result: dict[str, Any] | None = None
+    created_at: datetime
+    finished_at: datetime | None = None
+
+
+class ToolExecutionResponse(BaseModel):
+    id: int
+    run_id: str
+    tool_name: str
+    tool_version: str
+    status: str
+    round_number: int
+    duration_ms: float | None = None
+    error_code: str | None = None
+    result_summary: dict[str, Any] = Field(default_factory=dict)
+    created_at: datetime
+
+
+class ConversationDetailResponse(BaseModel):
+    thread: ConversationThreadResponse
+    messages: list[ConversationMessageResponse]
+    runs: list[ConversationRunResponse]
+    tool_executions: list[ToolExecutionResponse]
+
+
+class MemoryItemResponse(BaseModel):
+    id: int
+    kind: str
+    key: str
+    value: dict[str, Any]
+    text: str
+    confidence: float
+    status: str
+    expires_at: datetime | None = None
+    updated_at: datetime

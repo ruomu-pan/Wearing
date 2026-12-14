@@ -1,12 +1,5 @@
-from __future__ import annotations
+"""Backward-compatible import path for the runtime AgentContext."""
 
-from dataclasses import dataclass
-from typing import Any
+from app.agent.runtime.context import AgentContext
 
-
-@dataclass(frozen=True)
-class AgentContext:
-    """Run-scoped dependencies injected into tools and subgraphs."""
-
-    session: Any
-    profile_id: int
+__all__ = ["AgentContext"]

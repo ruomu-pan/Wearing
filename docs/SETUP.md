@@ -85,3 +85,35 @@ Invoke-RestMethod http://127.0.0.1:8000/docs
 ```powershell
 Invoke-RestMethod -Method Post http://127.0.0.1:8000/api/knowledge/seed
 ```
+
+## Agent 运行时配置
+
+生产环境默认启用 PostgreSQL Checkpointer。首次启动会创建 LangGraph 专用表，并自动
+创建会话、消息、运行、工具轨迹、长期记忆和 Checkpoint 元数据表。
+
+```text
+CHECKPOINT_ENABLED=true
+CHECKPOINT_POOL_MIN_SIZE=1
+CHECKPOINT_POOL_MAX_SIZE=5
+STALE_RUN_SECONDS=300
+CONTEXT_MAX_TOKENS=6000
+CONTEXT_COMPACTION_RATIO=0.72
+CONTEXT_RECENT_MESSAGES=8
+CONTEXT_SUMMARY_MAX_CHARS=1800
+MEMORY_MAX_ITEMS_PER_PROFILE=30
+```
+
+SQLite 只用于本地测试时，Checkpointer 自动切换为内存实现；PostgreSQL 才会持久化到
+数据库。测试完成或重启进程后，内存 Checkpoint 不会保留。
+
+运行中断后恢复请求：
+
+```text
+POST /api/chat/recommendation
+{
+  "thread_id": "已有会话 ID",
+  "client_message_id": "原请求 ID",
+  "message": "原消息",
+  "resume": true
+}
+```

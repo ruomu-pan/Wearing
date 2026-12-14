@@ -131,3 +131,46 @@ python -m evaluation.evaluate_rag --strict
 ```
 
 这是轻量的启发式学习，不训练模型，只改变下一次候选评分。
+
+## 持久化、压缩与工具运行时
+
+### 多轮状态
+
+聊天入口现在会创建或复用 `thread_id`。前端只发送 `thread_id`、
+`client_message_id` 和当前消息，不再依赖客户端拼接完整 `previous_request`。服务端
+从数据库读取消息历史、上一轮结构化请求和长期记忆，再恢复对应的 LangGraph
+Checkpoint。
+
+### 上下文分层
+
+模型上下文不是完整聊天历史，而是：
+
+```text
+固定约束区（永不摘要）
+  + 当前任务状态
+  + 长期记忆（显式偏好、来源、置信度）
+  + 滚动会话摘要
+  + 最近原始对话
+  + 本次工具与 RAG 证据
+```
+
+阈值、窗口大小和摘要长度均可在环境变量中调整。压缩过程会记录 Token 分区、被裁剪
+的区段和摘要版本，测试会确认排除 ID、日期和必需槽位没有丢失。
+
+### 工具列表
+
+Planner 可见工具为：
+
+```text
+lookup_weather
+search_wardrobe
+retrieve_style_guidance
+get_user_context
+get_recent_feedback
+list_favorite_outfits
+get_recommendation_history
+check_outfit_constraints
+```
+
+`save_outfit_to_favorites` 是写工具，默认不对 Planner 暴露，而且必须由用户明确确认。
+所有工具都使用服务端当前用户，而不是客户端传入的 `profile_id`。

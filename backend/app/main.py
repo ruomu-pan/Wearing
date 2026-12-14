@@ -7,7 +7,20 @@ from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
 
-from app.api import auth, chat, favorites, feedback, knowledge, profiles, recommendations, upload, wardrobe
+from app.api import (
+    auth,
+    chat,
+    conversations,
+    favorites,
+    feedback,
+    knowledge,
+    memory,
+    profiles,
+    recommendations,
+    upload,
+    wardrobe,
+)
+from app.agent.checkpoint import checkpointer_manager
 from app.core.config import get_settings
 from app.core.observability import RequestLoggingMiddleware, configure_logging
 from app.db.base import SessionLocal
@@ -23,9 +36,13 @@ configure_logging()
 async def lifespan(app: FastAPI):
     if settings.auto_migrate:
         await asyncio.to_thread(upgrade_database)
+    await checkpointer_manager.initialize(settings.database_url)
     async with SessionLocal() as session:
         await seed_knowledge(session)
-    yield
+    try:
+        yield
+    finally:
+        await checkpointer_manager.close()
 
 
 app = FastAPI(title=settings.app_name, version="3.0.0", lifespan=lifespan)
@@ -58,6 +75,8 @@ app.include_router(knowledge.router, prefix="/api")
 app.include_router(upload.router, prefix="/api")
 app.include_router(chat.router, prefix="/api")
 app.include_router(favorites.router, prefix="/api")
+app.include_router(conversations.router, prefix="/api")
+app.include_router(memory.router, prefix="/api")
 
 upload_dir = Path(settings.upload_dir)
 upload_dir.mkdir(parents=True, exist_ok=True)
@@ -83,5 +102,7 @@ async def api_info():
             "knowledge": "/api/knowledge/seed",
             "chat": "/api/chat/recommendation",
             "favorites": "/api/favorites",
+            "conversations": "/api/conversations",
+            "memories": "/api/memories",
         },
     }

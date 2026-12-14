@@ -6,12 +6,16 @@
 | --- | --- |
 | FastAPI | HTTP API、参数校验和文档 |
 | LangGraph | Agent 状态图与节点编排 |
+| langgraph-checkpoint-postgres | PostgreSQL 持久化会话 Checkpoint、恢复与线程删除 |
 | SQLAlchemy 2 | 异步 ORM |
 | Pydantic | 请求、响应和领域模型 |
 | httpx | 天气与 LLM 请求 |
 | PostgreSQL + pgvector | 默认业务数据库、真实向量存储与余弦检索 |
 | SQLite | 单元测试、端到端测试与旧数据迁移 |
 | sentence-transformers | 本地 BGE 中文 Embedding 生成 |
+
+Agent 运行时还包含 `/api/conversations` 会话管理、`/api/memories` 长期记忆接口、
+Token Budget 上下文压缩器、带权限元数据的工具注册表、工具执行轨迹和节点级 Trace span。
 
 ## 前端
 

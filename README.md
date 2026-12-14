@@ -31,6 +31,52 @@
 - 测试：unittest + 50 条推荐黄金场景 + 15 条 RAG 黄金查询 + Playwright
 - 部署：Docker Compose
 
+## Agent 运行时升级
+
+当前版本已经不是单次 `ainvoke` 的无状态原型，而是一套可恢复、可治理的运行时：
+
+- **持久化 Checkpointer**：PostgreSQL 使用官方异步 Checkpointer，SQLite 测试使用内存
+  saver。Checkpoint State 只保存可序列化业务快照，数据库 Session、ORM 对象和客户端
+  全部通过 `AgentContext` 运行时注入。
+- **会话与运行模型**：新增 conversation、message、run、tool execution、memory 和
+  checkpoint metadata 表。聊天请求支持 `thread_id`、`client_message_id` 和
+  `resume=true`，同一会话使用 `active_run_id` 做并发保护，已完成请求按客户端消息 ID
+  幂等返回。
+- **上下文工程**：每次模型调用按固定约束区、长期记忆、滚动摘要和最近对话窗口组装；
+  使用确定性的 Token 估算和工作预算，在达到阈值时压缩旧对话，硬约束和排除 ID 永不
+  被摘要覆盖。
+- **分层记忆**：会话摘要和当前任务状态属于短期记忆；`memory_items` 保存用户显式偏好
+  等长期记忆，记录来源、置信度和状态，提供查询与删除接口。
+- **工具运行时**：天气、衣橱、RAG、用户安全画像、近期反馈、收藏摘要、推荐历史和约束
+  校验均为结构化只读工具；写收藏工具默认不对 Planner 暴露，并要求用户显式确认。
+- **可观测性**：HTTP 请求日志、推荐业务 Trace、节点级 span、上下文预算清单、RAG Trace
+  和工具执行记录共用一个 `trace_id`/`run_id` 关联。
+
+新增会话与记忆 API：
+
+| API | 作用 |
+| --- | --- |
+| `POST /api/conversations` | 创建独立会话 |
+| `GET /api/conversations` | 列出当前用户会话 |
+| `GET /api/conversations/{thread_id}` | 查看消息、运行记录与工具轨迹 |
+| `PATCH /api/conversations/{thread_id}` | 重命名会话 |
+| `DELETE /api/conversations/{thread_id}` | 删除会话及其 Checkpoint/记忆 |
+| `GET /api/memories` | 查看当前用户生效中的长期记忆 |
+| `DELETE /api/memories/{id}` | 删除一条长期记忆 |
+
+聊天请求示例：
+
+```json
+{
+  "thread_id": null,
+  "client_message_id": "d5dbb6de-86fc-4da0-adbf-3f76b3e26fb8",
+  "message": "明天通勤想简约一点"
+}
+```
+
+若进程在运行中断，客户端可沿用相同 `thread_id` 和 `client_message_id`，并传入
+`"resume": true`，LangGraph 会从最近 Checkpoint 恢复。
+
 ## 快速开始
 
 ```bash

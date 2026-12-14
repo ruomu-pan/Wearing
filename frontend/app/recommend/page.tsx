@@ -54,6 +54,24 @@ type ChatResponse = {
     required_slots?: string[];
   };
   recommendation: Recommendation;
+  thread_id?: string | null;
+  run_id?: string | null;
+  context_manifest?: Record<string, unknown>;
+};
+type ConversationDetail = {
+  thread: {
+    id: string;
+    current_request?: Record<string, unknown>;
+  };
+  messages: Array<{
+    role: string;
+    content: string;
+  }>;
+  runs: Array<{
+    id: string;
+    status: string;
+    result?: ChatResponse | null;
+  }>;
 };
 type WardrobeItem = {
   id: number;
@@ -84,6 +102,7 @@ export default function RecommendPage() {
   const [chat, setChat] = useState<Array<{ role: "user" | "assistant"; text: string }>>([]);
   const [result, setResult] = useState<ChatResponse | null>(null);
   const [wardrobe, setWardrobe] = useState<WardrobeItem[]>([]);
+  const [threadId, setThreadId] = useState<string | null>(null);
   const [previousRequest, setPreviousRequest] = useState<Record<string, unknown> | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
@@ -108,6 +127,29 @@ export default function RecommendPage() {
       .catch(() => undefined);
   }, []);
 
+  useEffect(() => {
+    const storedThreadId = window.localStorage.getItem("aiwardrobe_thread_id");
+    if (!storedThreadId) return;
+    void getJson<ConversationDetail>(`/conversations/${storedThreadId}`)
+      .then((detail) => {
+        setThreadId(detail.thread.id);
+        setPreviousRequest(detail.thread.current_request || null);
+        setChat(
+          detail.messages.map((entry) => ({
+            role: entry.role === "assistant" ? "assistant" : "user",
+            text: entry.content,
+          })),
+        );
+        const latestResult = detail.runs.find(
+          (run) => run.status === "completed" && run.result,
+        )?.result;
+        if (latestResult) setResult(latestResult);
+      })
+      .catch(() => {
+        window.localStorage.removeItem("aiwardrobe_thread_id");
+      });
+  }, []);
+
   async function send(event: React.FormEvent) {
     event.preventDefault();
     if (!message.trim() || !profileName) return;
@@ -124,8 +166,17 @@ export default function RecommendPage() {
         message: message.trim(),
         history: historyForRequest,
         previous_request: previousRequest,
+        thread_id: threadId,
+        client_message_id:
+          typeof crypto !== "undefined" && "randomUUID" in crypto
+            ? crypto.randomUUID()
+            : `${Date.now()}-${Math.random().toString(16).slice(2)}`,
       });
       setResult(data);
+      if (data.thread_id) {
+        setThreadId(data.thread_id);
+        window.localStorage.setItem("aiwardrobe_thread_id", data.thread_id);
+      }
       setPreviousRequest(data.parsed_request as Record<string, unknown>);
       const weather = data.recommendation.weather;
       const excludedCount = data.parsed_request.exclude_item_ids?.length || 0;
@@ -150,6 +201,16 @@ export default function RecommendPage() {
     } finally {
       setLoading(false);
     }
+  }
+
+  function startNewConversation() {
+    setThreadId(null);
+    setChat([]);
+    setResult(null);
+    setPreviousRequest(null);
+    setError("");
+    setFavoriteMessage("");
+    window.localStorage.removeItem("aiwardrobe_thread_id");
   }
 
   async function favorite(outfit: Outfit) {
@@ -200,7 +261,18 @@ export default function RecommendPage() {
           <h1 className="text-2xl font-semibold">今天穿什么？</h1>
           <p className="text-sm text-gray-600">直接告诉 Agent 今天的场景、风格和感受。</p>
         </div>
-        {!profileName && <Link href="/account" className="text-sm text-blue-600">先登录</Link>}
+        <div className="flex items-center gap-3">
+          {threadId && (
+            <button
+              type="button"
+              onClick={startNewConversation}
+              className="rounded-lg border border-gray-200 px-3 py-1.5 text-sm text-gray-600 hover:bg-gray-50"
+            >
+              新对话
+            </button>
+          )}
+          {!profileName && <Link href="/account" className="text-sm text-blue-600">先登录</Link>}
+        </div>
       </div>
 
       <div className="rounded-3xl bg-white p-5 shadow-sm">

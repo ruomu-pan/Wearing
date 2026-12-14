@@ -8,6 +8,7 @@ pydantic-settings
 sqlalchemy[asyncio]
 aiosqlite
 langgraph
+langgraph-checkpoint-postgres
 numpy
 python-dotenv
 rembg

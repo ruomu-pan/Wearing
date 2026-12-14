@@ -38,6 +38,17 @@ class Settings(BaseSettings):
     auto_migrate: bool = True
     daily_recommendation_limit: int = 30
     daily_upload_limit: int = 60
+    checkpoint_enabled: bool = True
+    checkpoint_pool_min_size: int = 1
+    checkpoint_pool_max_size: int = 5
+    stale_run_seconds: int = 300
+    context_max_tokens: int = 6000
+    context_compaction_ratio: float = 0.72
+    context_recent_messages: int = 8
+    context_summary_max_chars: int = 1800
+    context_tool_output_max_chars: int = 2500
+    context_rag_snippet_max_chars: int = 500
+    memory_max_items_per_profile: int = 30
     llm_max_retries: int = 2
     llm_timeout_seconds: float = 60.0
     storage_provider: str = "local"

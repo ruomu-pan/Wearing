@@ -7,7 +7,7 @@ import re
 from pathlib import Path
 from typing import Any
 
-from sqlalchemy import select
+from sqlalchemy import or_, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.config import get_settings
@@ -85,6 +85,64 @@ class RagService:
         )
         return list(result.scalars())
 
+    async def _lexical_candidates(
+        self,
+        query_tokens: set[str],
+        *,
+        limit: int = 128,
+    ) -> list[KnowledgeChunk]:
+        """Bounds lexical candidates in SQL before Python scoring.
+
+        Longest terms are preferred because they carry more specific intent
+        than CJK bi-grams. If no token matches, a bounded chronological sample
+        is used as a safe fallback.
+        """
+
+        terms = sorted(
+            (
+                token
+                for token in query_tokens
+                if len(token) >= 2 and "%" not in token and "_" not in token
+            ),
+            key=lambda value: (-len(value), value),
+        )[:16]
+        if not terms:
+            return list(
+                (
+                    await self.session.execute(
+                        select(KnowledgeChunk)
+                        .order_by(KnowledgeChunk.id)
+                        .limit(limit)
+                    )
+                ).scalars()
+            )
+        conditions = []
+        for term in terms:
+            pattern = f"%{term}%"
+            conditions.append(KnowledgeChunk.title.ilike(pattern))
+            conditions.append(KnowledgeChunk.content.ilike(pattern))
+        rows = list(
+            (
+                await self.session.execute(
+                    select(KnowledgeChunk)
+                    .where(or_(*conditions))
+                    .order_by(KnowledgeChunk.id)
+                    .limit(limit)
+                )
+            ).scalars()
+        )
+        if rows:
+            return rows
+        return list(
+            (
+                await self.session.execute(
+                    select(KnowledgeChunk)
+                    .order_by(KnowledgeChunk.id)
+                    .limit(limit)
+                )
+            ).scalars()
+        )
+
     async def _vector_ranking(
         self,
         query_vector: list[float],
@@ -139,10 +197,12 @@ class RagService:
         preferred_styles: set[str],
         top_k: int = 4,
     ) -> tuple[list[KnowledgeChunk], dict[str, Any]]:
-        chunks = await self._all_chunks()
         query_tokens = _tokens(query) | {
             style.lower() for style in preferred_styles
         }
+        lexical_chunks = await self._lexical_candidates(
+            query_tokens
+        )
 
         lexical_ranked = sorted(
             (
@@ -153,7 +213,7 @@ class RagService:
                     ),
                     chunk,
                 )
-                for chunk in chunks
+                for chunk in lexical_chunks
             ),
             key=lambda pair: pair[0],
             reverse=True,
@@ -178,7 +238,10 @@ class RagService:
             embedding_error = f"vector retrieval failed: {exc}"
             logger.exception("vector retrieval failed")
 
-        chunk_by_id = {chunk.id: chunk for chunk in chunks}
+        chunk_by_id = {
+            chunk.id: chunk
+            for chunk in [*lexical_chunks, *vector_chunks]
+        }
         vector_ids = [chunk.id for chunk in vector_chunks]
         lexical_ids = [chunk.id for _, chunk in lexical_ranked]
         fused_ids = reciprocal_rank_fusion(vector_ids, lexical_ids)

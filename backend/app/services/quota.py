@@ -1,4 +1,4 @@
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from fastapi import HTTPException
 from sqlalchemy import func, select
@@ -21,7 +21,10 @@ async def enforce_daily_quota(
     limit = limits.get(action)
     if not limit:
         return
-    since = datetime.utcnow() - timedelta(days=1)
+    since = (
+        datetime.now(UTC).replace(tzinfo=None)
+        - timedelta(days=1)
+    )
     count = await session.scalar(
         select(func.count(UsageEvent.id)).where(
             UsageEvent.profile_id == profile_id,

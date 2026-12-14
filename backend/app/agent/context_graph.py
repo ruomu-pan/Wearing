@@ -8,11 +8,14 @@ from typing import Any
 from langchain_core.messages import AIMessage, HumanMessage, ToolMessage
 from langgraph.graph import END, START, StateGraph
 from langgraph.prebuilt import ToolNode
+from langgraph.runtime import Runtime
 
 from app.agent.context import AgentContext
 from app.agent.state import AgentState
+from app.agent.tool_runtime.registry import planner_tool_schemas
 from app.agent.tools import TOOLS
 from app.core.config import get_settings
+from app.core.telemetry import observe_span
 from app.services.llm import LLMService
 from app.services.rag import RagService
 from app.services.scoring import preferred_styles
@@ -83,10 +86,11 @@ async def plan_next_tools(state: AgentState) -> AgentState:
             },
         }
 
+    tool_output_limit = get_settings().context_tool_output_max_chars
     tool_history = [
         {
             "tool": message.name or "unknown",
-            "content": str(message.content)[:2500],
+            "content": str(message.content)[:tool_output_limit],
         }
         for message in state.get("messages", [])
         if isinstance(message, ToolMessage)
@@ -116,32 +120,20 @@ async def plan_next_tools(state: AgentState) -> AgentState:
     payload = {
         "request": request,
         "profile": state.get("profile", {}),
-        "wardrobe_item_count": len(state.get("wardrobe_objects", [])),
+        "wardrobe_item_count": len(
+            state.get("wardrobe_snapshot")
+            or state.get("wardrobe_objects", [])
+        ),
         "tool_round": rounds + 1,
         "remaining_rounds": MAX_TOOL_ROUNDS - rounds,
         "tool_history": tool_history,
-        "available_tools": {
-            "lookup_weather": {
-                "args": {"location": "string", "target_date": "YYYY-MM-DD|null"},
-                "purpose": "获取目标日期天气",
-            },
-            "search_wardrobe": {
-                "args": {"category": "string|null", "keyword": "string|null"},
-                "purpose": "查询当前用户衣橱",
-            },
-            "retrieve_style_guidance": {
-                "args": {
-                    "query": "string",
-                    "preferred_styles": "list[string]",
-                },
-                "purpose": "检索穿搭知识并提供引用依据",
-            },
-        },
+        "available_tools": planner_tool_schemas(),
     }
     system = (
         "你是穿搭推荐的上下文规划 Agent。只决定下一步需要调用的工具，"
-        "不要生成推荐结果。必须至少获取目标日期天气和风格知识；"
+        "不要生成推荐结果，也不要修改用户数据。必须至少获取目标日期天气和风格知识；"
         "衣橱对象已随状态提供，除非需要按类别或关键词缩小范围，否则不要重复查询。"
+        "只有在用户追问历史、偏好、收藏或需要检查候选约束时才调用对应只读工具。"
         "只输出 JSON：{\"actions\":[{\"name\":\"工具名\",\"args\":{...}}]}。"
         "如果现有信息已足够，返回 {\"actions\":[]}。"
         f"本轮最多调用 2 个工具，绝不能超过 {MAX_TOOL_ROUNDS - rounds} 轮。"
@@ -220,7 +212,10 @@ def _parse_tool_message(message: ToolMessage) -> dict[str, Any] | None:
         return None
 
 
-async def finalize_context(state: AgentState) -> AgentState:
+async def finalize_context(
+    state: AgentState,
+    runtime: Runtime[AgentContext] | None = None,
+) -> AgentState:
     request = state["request"]
     weather: dict[str, Any] | None = None
     rag_sources: list[dict[str, Any]] = []
@@ -259,22 +254,26 @@ async def finalize_context(state: AgentState) -> AgentState:
             request.get("target_date"),
         )
 
-    profile = state.get("profile_object") or state["profile"]
+    profile = state.get("profile") or {}
     goal = request.get("goal") or "日常"
     preferred = (
-        {request["style_override"]}
+        [request["style_override"]]
         if request.get("style_override")
-        else preferred_styles(profile, goal)
+        else sorted(preferred_styles(profile, goal))
     )
 
-    session = state.get("session")
+    session = (
+        runtime.context.session
+        if runtime is not None and runtime.context is not None
+        else state.get("session")
+    )
     if not rag_sources and session is not None:
         query = f"{goal} {sorted(preferred)} {weather['feels_like']}"
         chunks, rag_trace = await RagService(
             session
         ).retrieve_with_trace(
             query=query,
-            preferred_styles=preferred,
+            preferred_styles=set(preferred),
             top_k=4,
         )
         rag_sources = [
@@ -316,19 +315,51 @@ async def finalize_context(state: AgentState) -> AgentState:
     }
 
 
-builder = StateGraph(AgentState, context_schema=AgentContext)
-builder.add_node("planner", plan_next_tools)
-builder.add_node("tools", tool_node)
-builder.add_node("finalize_context", finalize_context)
-builder.add_edge(START, "planner")
-builder.add_conditional_edges(
-    "planner",
-    route_after_planner,
-    {
-        "tools": "tools",
-        "finalize_context": "finalize_context",
-    },
-)
-builder.add_edge("tools", "planner")
-builder.add_edge("finalize_context", END)
-context_agent = builder.compile()
+def _context_node(name: str, node, accepts_runtime: bool = False):
+    if accepts_runtime:
+        async def wrapped(state: AgentState, runtime: Runtime[AgentContext]):
+            async with observe_span(
+                f"context.{name}",
+                graph="context",
+            ):
+                return await node(state, runtime)
+    else:
+        async def wrapped(state: AgentState, runtime: Runtime[AgentContext]):
+            async with observe_span(
+                f"context.{name}",
+                graph="context",
+            ):
+                return await node(state)
+    return wrapped
+
+
+def build_context_graph():
+    builder = StateGraph(AgentState, context_schema=AgentContext)
+    builder.add_node(
+        "planner",
+        _context_node("planner", plan_next_tools),
+    )
+    builder.add_node("tools", tool_node)
+    builder.add_node(
+        "finalize_context",
+        _context_node(
+            "finalize_context",
+            finalize_context,
+            accepts_runtime=True,
+        ),
+    )
+    builder.add_edge(START, "planner")
+    builder.add_conditional_edges(
+        "planner",
+        route_after_planner,
+        {
+            "tools": "tools",
+            "finalize_context": "finalize_context",
+        },
+    )
+    builder.add_edge("tools", "planner")
+    builder.add_edge("finalize_context", END)
+    return builder.compile()
+
+
+context_agent = build_context_graph()

@@ -3,14 +3,21 @@ from sqlalchemy import delete, select
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.auth import get_current_user
+from app.agent.checkpoint import checkpointer_manager
 from app.db.base import get_session
 from app.db.models import (
+    ConversationCheckpointMeta,
+    ConversationMessage,
+    ConversationRun,
     FavoriteOutfit,
     Feedback,
+    MemoryItem,
     RecommendationRecord,
+    ToolExecutionRecord,
     UsageEvent,
     UserProfile,
     WardrobeItem,
+    ConversationThread,
 )
 from app.domain.schemas import ProfileResponse, ProfileUpdate
 from app.services.profile_mapper import to_profile_response
@@ -66,12 +73,49 @@ async def delete_my_account(
     session: AsyncSession = Depends(get_session),
 ):
     profile_id = current_user.id
+    thread_ids = list(
+        (
+            await session.execute(
+                select(ConversationThread.id).where(
+                    ConversationThread.profile_id == profile_id
+                )
+            )
+        ).scalars()
+    )
     items = list(
         (
             await session.execute(
                 select(WardrobeItem).where(WardrobeItem.profile_id == profile_id)
             )
         ).scalars()
+    )
+    await session.execute(
+        delete(MemoryItem).where(MemoryItem.profile_id == profile_id)
+    )
+    await session.execute(
+        delete(ToolExecutionRecord).where(
+            ToolExecutionRecord.profile_id == profile_id
+        )
+    )
+    await session.execute(
+        delete(ConversationRun).where(
+            ConversationRun.profile_id == profile_id
+        )
+    )
+    await session.execute(
+        delete(ConversationMessage).where(
+            ConversationMessage.profile_id == profile_id
+        )
+    )
+    await session.execute(
+        delete(ConversationCheckpointMeta).where(
+            ConversationCheckpointMeta.profile_id == profile_id
+        )
+    )
+    await session.execute(
+        delete(ConversationThread).where(
+            ConversationThread.profile_id == profile_id
+        )
     )
     await session.execute(delete(FavoriteOutfit).where(FavoriteOutfit.profile_id == profile_id))
     await session.execute(delete(Feedback).where(Feedback.profile_id == profile_id))
@@ -82,6 +126,9 @@ async def delete_my_account(
     await session.execute(delete(WardrobeItem).where(WardrobeItem.profile_id == profile_id))
     await session.delete(current_user)
     await session.commit()
+    await checkpointer_manager.delete_thread_checkpoints(
+        thread_ids
+    )
 
     storage = get_storage()
     for item in items:
